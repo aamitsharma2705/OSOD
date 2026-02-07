@@ -49,6 +49,7 @@ def main() -> None:
 
     num_classes = 21  # 20 VOC classes + background
     model = build_faster_rcnn(num_classes)
+    print("RPN type:", type(model.rpn))
     model.to(DEVICE)
     model.train()
 
@@ -65,6 +66,7 @@ def main() -> None:
         targets = [{k: v.to(DEVICE) for k, v in t.items()} for t in targets]
 
         loss_dict = model(images, targets)
+        print("Loss keys:", loss_dict.keys())
         losses = sum(loss for loss in loss_dict.values())
 
         optimizer.zero_grad()
@@ -73,8 +75,8 @@ def main() -> None:
 
         iteration += 1
 
-        if iteration % 20 == 0:
-            print(f"Iter {iteration} | Total Loss: {losses.item():.4f}")
+        # Always log each step for tiny sanity runs.
+        print(f"Iter {iteration} | Total Loss: {losses.item():.4f}")
 
         if iteration >= NUM_ITERS:
             break
